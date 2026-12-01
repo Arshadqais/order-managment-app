@@ -91,7 +91,16 @@
   border-color: #bdcce0;
   background: #f8faff;
 }
-.photo-link { display: inline-block; border-radius: 10px; }
+.photo-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photo-link { display: block; overflow: hidden; border-radius: 10px; }
+.photo-gallery .complaint-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .photo-link:hover { box-shadow: 0 0 0 3px #a3b6d1; }
 
 @media (prefers-reduced-motion: reduce) {

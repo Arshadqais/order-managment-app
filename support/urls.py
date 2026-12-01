@@ -40,6 +40,7 @@ urlpatterns = [
     path("desk/", views.queue, name="queue"),
     path("desk/<int:pk>/", views.ticket_detail, name="ticket"),
     path("desk/<int:pk>/photo/", views.complaint_photo, name="complaint-photo"),
+    path("desk/<int:pk>/photo/<int:photo_pk>/", views.complaint_photo, name="complaint-photo-item"),
     path("accounts/login/", RedirectView.as_view(pattern_name="admin-login")),
     path("accounts/", admin.site.urls),
 ]

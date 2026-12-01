@@ -8,7 +8,7 @@ from django.contrib.auth.views import LoginView, PasswordResetConfirmView, Passw
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import F, Q
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -50,8 +50,10 @@ def complaint(request):
         if form.is_valid():
             with transaction.atomic():
                 ticket = form.save()
-                if photo := form.cleaned_data["photo"]:
-                    ComplaintPhoto.objects.create(ticket=ticket, image=photo)
+                ComplaintPhoto.objects.bulk_create([
+                    ComplaintPhoto(ticket=ticket, image=photo)
+                    for photo in form.cleaned_data["photo"]
+                ])
             messages.success(request, f"Complaint submitted. Your reference is #{ticket.pk}.")
             return redirect("complaint")
     return render(request, "complaint.html", {"form": form})
@@ -158,10 +160,14 @@ def visible_tickets(user):
 @never_cache
 @login_required(login_url="employee-login")
 @require_safe
-def complaint_photo(request, pk):
-    photo = get_object_or_404(
-        ComplaintPhoto, ticket_id=pk, ticket__in=visible_tickets(request.user)
-    )
+def complaint_photo(request, pk, photo_pk=None):
+    photos = ComplaintPhoto.objects.filter(ticket_id=pk, ticket__in=visible_tickets(request.user))
+    if photo_pk is None:
+        photo = photos.order_by("pk").first()
+        if photo is None:
+            raise Http404
+    else:
+        photo = get_object_or_404(photos, pk=photo_pk)
     return HttpResponse(photo.image, content_type="image/jpeg")
 
 
@@ -194,7 +200,7 @@ def ticket_detail(request, pk):
             return HttpResponse(status=403)
     return render(request, "detail.html", {
         "ticket": ticket, "mode_form": mode_form, "completion_form": completion_form,
-        "has_photo": ComplaintPhoto.objects.filter(ticket=ticket).exists(),
+        "photo_ids": ticket.photos.order_by("pk").values_list("pk", flat=True),
     })
 
 

@@ -199,43 +199,66 @@ class SupportWorkflowTests(TestCase):
         self.assertFalse(Ticket.objects.exists())
 
     def test_photo_upload_and_staff_access(self):
-        image = BytesIO()
-        Image.new("RGB", (80, 40), "red").save(image, "PNG")
+        uploads = []
+        for size in [(80, 40), (48, 64)]:
+            image = BytesIO()
+            Image.new("RGB", size, "red").save(image, "PNG")
+            uploads.append(SimpleUploadedFile("screenshot.png", image.getvalue(), "image/png"))
+        self.assertContains(self.client.get(reverse("complaint")), "multiple")
         response = self.client.post(reverse("complaint"), {
             "customer": "Sample Customer", "phone": "050 123 4567",
             "email": "customer@example.com",
             "address": "Office 7", "description": "Wi-Fi disconnects",
-            "photo": SimpleUploadedFile("screenshot.png", image.getvalue(), "image/png"),
+            "photo": uploads,
         })
         self.assertRedirects(response, reverse("complaint"))
         ticket = Ticket.objects.get()
+        first, second = ticket.photos.order_by("pk").values_list("pk", flat=True)
         url = reverse("complaint-photo", args=[ticket.pk])
+        second_url = reverse("complaint-photo-item", args=[ticket.pk, second])
         self.assertEqual(self.client.get(url).status_code, 302)
+        self.assertEqual(self.client.get(second_url).status_code, 302)
         self.client.force_login(self.other)
-        self.assertContains(self.client.get(reverse("ticket", args=[ticket.pk])), "Attached photo")
+        detail = self.client.get(reverse("ticket", args=[ticket.pk]))
+        self.assertContains(detail, "Attached photos")
+        self.assertContains(detail, reverse("complaint-photo-item", args=[ticket.pk, first]))
+        self.assertContains(detail, second_url)
         response = self.client.get(url)
         self.assertEqual(response["Content-Type"], "image/jpeg")
         self.assertIn("no-store", response["Cache-Control"])
         with Image.open(BytesIO(response.content)) as photo:
             self.assertEqual(photo.size, (80, 40))
+        with Image.open(BytesIO(self.client.get(second_url).content)) as photo:
+            self.assertEqual(photo.size, (48, 64))
+        other_ticket = Ticket.objects.create(customer="Other complaint")
+        cross_ticket_url = reverse("complaint-photo-item", args=[other_ticket.pk, second])
+        self.assertEqual(self.client.get(cross_ticket_url).status_code, 404)
         Ticket.objects.filter(pk=ticket.pk).update(
             completed_at=timezone.now(), completed_by=self.employee,
         )
         self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.get(second_url).status_code, 404)
         for user in (self.employee, self.admin):
             self.client.force_login(user)
             self.assertEqual(self.client.get(url).status_code, 200)
+            self.assertEqual(self.client.get(second_url).status_code, 200)
 
     def test_invalid_or_oversized_photo_rejects_complaint(self):
-        for photo, error in [
-            (b"not an image", "Upload a valid JPEG, PNG or WebP image."),
-            (b"x" * (5 * 1024 * 1024 + 1), "Choose a photo that is 5 MB or smaller."),
+        image = BytesIO()
+        Image.new("RGB", (10, 10), "red").save(image, "PNG")
+        valid = image.getvalue()
+        for photos, error in [
+            ([valid, b"not an image"], "Upload a valid JPEG, PNG or WebP image."),
+            ([valid, b"x" * (5 * 1024 * 1024 + 1)], "Choose a photo that is 5 MB or smaller."),
+            ([valid] * 6, "Choose up to 5 photos."),
         ]:
             response = self.client.post(reverse("complaint"), {
                 "customer": "Sample Customer", "phone": "050 123 4567",
                 "email": "customer@example.com",
                 "address": "Office 7", "description": "Wi-Fi disconnects",
-                "photo": SimpleUploadedFile("screenshot.png", photo, "image/png"),
+                "photo": [
+                    SimpleUploadedFile("screenshot.png", photo, "image/png") for photo in photos
+                ],
             })
             self.assertContains(response, error)
         self.assertFalse(Ticket.objects.exists())

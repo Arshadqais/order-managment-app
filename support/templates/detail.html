@@ -19,11 +19,16 @@
       <dt>Property / office number</dt><dd>{{ ticket.address }}</dd>
       <dt>Description</dt><dd class="preserve">{{ ticket.description }}</dd>
     </dl>
-    {% if has_photo %}
-      <h3>Attached photo</h3>
-      <a class="photo-link" href="{% url 'complaint-photo' ticket.pk %}">
-        <img class="complaint-photo" src="{% url 'complaint-photo' ticket.pk %}" alt="View the customer's photo at full size">
-      </a>
+    {% if photo_ids %}
+      <h3>Attached photos</h3>
+      <ul class="photo-gallery">
+        {% for photo_id in photo_ids %}
+          {% url 'complaint-photo-item' ticket.pk photo_id as photo_url %}
+          <li><a class="photo-link" href="{{ photo_url }}">
+            <img class="complaint-photo" src="{{ photo_url }}" alt="View attached photo {{ forloop.counter }} at full size" loading="lazy">
+          </a></li>
+        {% endfor %}
+      </ul>
     {% endif %}
   </section>
   <section class="panel">

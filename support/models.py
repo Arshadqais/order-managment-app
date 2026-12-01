@@ -43,7 +43,7 @@ class Ticket(models.Model):
 
 
 class ComplaintPhoto(models.Model):
-    ticket = models.OneToOneField(Ticket, on_delete=models.CASCADE, related_name="photo")
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="photos")
     image = models.BinaryField()
 
 

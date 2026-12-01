@@ -64,6 +64,37 @@ class StaffPasswordResetForm(PasswordResetForm):
         return get_user_model().objects.filter(username=email, email=email, is_active=True)
 
 
+class PhotoInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class ComplaintPhotosField(forms.FileField):
+    def clean(self, data, initial=None):
+        uploads = data or []
+        if len(uploads) > 5:
+            raise forms.ValidationError("Choose up to 5 photos.")
+        clean_file = super().clean
+        return [self.clean_photo(clean_file(upload)) for upload in uploads]
+
+    @staticmethod
+    def clean_photo(upload):
+        if upload.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("Choose a photo that is 5 MB or smaller.")
+
+        try:
+            with Image.open(upload, formats=("JPEG", "PNG", "WEBP")) as source:
+                if source.width * source.height > 25_000_000:
+                    raise forms.ValidationError("Choose a photo with fewer than 25 megapixels.")
+                source.load()
+                photo = ImageOps.exif_transpose(source).convert("RGB")
+                photo.thumbnail((2400, 2400))
+                result = BytesIO()
+                photo.save(result, format="JPEG", quality=88)
+                return result.getvalue()
+        except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError):
+            raise forms.ValidationError("Upload a valid JPEG, PNG or WebP image.") from None
+
+
 class ComplaintForm(forms.ModelForm):
     email = forms.EmailField(
         label="Email address",
@@ -84,32 +115,12 @@ class ComplaintForm(forms.ModelForm):
             raise forms.ValidationError("Enter a UAE phone number, for example +971 50 123 4567.")
         return number
 
-    photo = forms.FileField(
+    photo = ComplaintPhotosField(
         required=False,
-        label="Photo or screenshot (optional)",
-        help_text="JPEG, PNG or WebP, up to 5 MB.",
-        widget=forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+        label="Photos or screenshots (optional)",
+        help_text="Up to 5 JPEG, PNG or WebP files, 5 MB each. You can select them together.",
+        widget=PhotoInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
     )
-
-    def clean_photo(self):
-        upload = self.cleaned_data["photo"]
-        if not upload:
-            return None
-        if upload.size > 5 * 1024 * 1024:
-            raise forms.ValidationError("Choose a photo that is 5 MB or smaller.")
-
-        try:
-            with Image.open(upload, formats=("JPEG", "PNG", "WEBP")) as source:
-                if source.width * source.height > 25_000_000:
-                    raise forms.ValidationError("Choose a photo with fewer than 25 megapixels.")
-                source.load()
-                photo = ImageOps.exif_transpose(source).convert("RGB")
-                photo.thumbnail((2400, 2400))
-                result = BytesIO()
-                photo.save(result, format="JPEG", quality=88)
-                return result.getvalue()
-        except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError):
-            raise forms.ValidationError("Upload a valid JPEG, PNG or WebP image.") from None
 
     class Meta:
         model = Ticket
