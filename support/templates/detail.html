@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{% load static %}
+{% block title %}Complaint #{{ ticket.pk }}{% endblock %}
+{% block page_class %}desk-page{% if user.is_staff %} desk-admin{% endif %}{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'support/desk.css' %}">{% endblock %}
 {% block content %}
-<p class="back"><a href="{% url 'queue' %}">← Complaint queue</a></p>
-<div class="heading">
+<p class="back"><a class="desk-button desk-button-secondary" href="{% url 'queue' %}"><span aria-hidden="true">←</span> Complaint queue</a></p>
+<div class="heading desk-heading">
   <div><p class="eyebrow">COMPLAINT #{{ ticket.pk }}</p><h1>{{ ticket.customer }}</h1></div>
-  <span class="badge">{{ ticket.get_mode_display|default:"Awaiting review" }}</span>
+  <span class="badge badge-{{ ticket.mode|default:'pending' }}">{{ ticket.get_mode_display|default:"Awaiting review" }}</span>
 </div>
 <div class="detail">
   <section class="panel">
@@ -17,7 +21,7 @@
     </dl>
     {% if has_photo %}
       <h3>Attached photo</h3>
-      <a href="{% url 'complaint-photo' ticket.pk %}">
+      <a class="photo-link" href="{% url 'complaint-photo' ticket.pk %}">
         <img class="complaint-photo" src="{% url 'complaint-photo' ticket.pk %}" alt="View the customer's photo at full size">
       </a>
     {% endif %}
@@ -38,13 +42,13 @@
       <h2>Route complaint</h2>
       <form method="post">
         {% csrf_token %}<input type="hidden" name="action" value="route">
-        {{ mode_form.as_p }}<button>Save service type</button>
+        {{ mode_form.as_p }}<button type="submit" class="desk-button">Save service type</button>
       </form>
     {% elif ticket.mode %}
       <h2>Record completed work</h2>
       <form method="post">
         {% csrf_token %}<input type="hidden" name="action" value="complete">
-        {{ completion_form.as_p }}<button>Mark completed</button>
+        {{ completion_form.as_p }}<button type="submit" class="desk-button desk-button-complete">Mark completed</button>
       </form>
     {% else %}
       <h2>Awaiting admin review</h2>

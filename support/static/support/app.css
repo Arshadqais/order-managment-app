@@ -24,6 +24,20 @@ nav a, .quiet { font-weight: 650; font-size: .875rem; }
 .bar nav { gap: .3rem; }
 .bar nav a, .quiet { text-decoration: none; padding: .55rem .8rem; border-radius: 8px; }
 .bar nav a:hover, .quiet:hover { background: var(--tint); }
+.bar .site-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border: 1px solid var(--edge);
+  background: var(--white);
+  color: var(--brand);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.bar .site-actions :is(a, button):hover,
+.bar .site-actions a[aria-current="page"] { background: var(--tint); border-color: var(--brand); }
+@media (prefers-reduced-motion: reduce) {
+  .bar .site-actions :is(a, button), .portal-account-actions a { transition: none; }
+}
 nav form { margin: 0; }
 main { flex: 1; padding-block: clamp(1.5rem, 5vw, 4.5rem) 2rem; }
 footer { color: var(--muted); font-size: .8rem; padding-block: 1.2rem 1.5rem; border-top: 1px solid var(--edge); }

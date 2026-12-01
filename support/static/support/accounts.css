@@ -1,0 +1,30 @@
+:root,
+html[data-theme="light"] {
+  --primary: #264775;
+  --secondary: #302443;
+  --accent: #f2cce5;
+  --link-fg: #294b7d;
+  --link-hover-color: #182e52;
+  --button-bg: #264775;
+  --button-hover-bg: #172f52;
+  --default-button-bg: #12604f;
+  --default-button-hover-bg: #0b4236;
+  --selected-row: #f3eafa;
+}
+#header {
+  background: linear-gradient(115deg, #302443, #264775);
+}
+.module caption, .module h2 {
+  border-radius: 8px 8px 0 0;
+  background: #264775;
+}
+.object-tools a:link, .object-tools a:visited { background-color: #264775; }
+.object-tools a:focus, .object-tools a:hover { background-color: #172f52; }
+.submit-row input, .submit-row a.deletelink, .object-tools a { transition: background-color 160ms ease; }
+#container :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .submit-row input, .submit-row a.deletelink, .object-tools a { transition: none; }
+}
