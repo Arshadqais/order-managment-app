@@ -12,6 +12,16 @@ urlpatterns = [
     path("admin/signup/", views.admin_signup, name="admin-signup"),
     path("password/", views.StaffPasswordReset.as_view(), name="password_reset"),
     path(
+        "employee/password/setup/",
+        views.StaffPasswordReset.as_view(title="Set your password"),
+        name="employee-password-setup",
+    ),
+    path(
+        "employee/password/reset/",
+        views.StaffPasswordReset.as_view(title="Reset your password"),
+        name="employee-password-reset",
+    ),
+    path(
         "password/sent/",
         PasswordResetDoneView.as_view(template_name="staff_password/password_reset_done.html"),
         name="password_reset_done",

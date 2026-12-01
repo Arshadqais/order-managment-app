@@ -102,6 +102,7 @@ def admin_signup(request):
 
 
 class StaffPasswordReset(PasswordResetView):
+    title = "Set or reset your password"
     form_class = StaffPasswordResetForm
     template_name = "staff_password/password_reset_form.html"
     email_template_name = "staff_password/password_reset_email.html"

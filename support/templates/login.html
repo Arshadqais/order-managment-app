@@ -37,7 +37,10 @@
         <a href="{% url 'admin-signup' %}">Create admin account</a>
       </div>
     {% else %}
-      <p class="portal-help"><a href="{% url 'password_reset' %}">Set or reset your password</a></p>
+      <div class="portal-account-actions">
+        <a href="{% url 'employee-password-setup' %}">Set password</a>
+        <a href="{% url 'employee-password-reset' %}">Reset password</a>
+      </div>
     {% endif %}
   </section>
 </div>
