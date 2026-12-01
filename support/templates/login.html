@@ -31,9 +31,13 @@
       {% endfor %}
       <button type="submit">Sign in <span aria-hidden="true">→</span></button>
     </form>
-    <p class="portal-help"><a href="{% url 'password_reset' %}">Set or reset your password</a></p>
     {% if view.admin_portal %}
-      <p class="portal-help"><a href="{% url 'admin-signup' %}">Create admin account</a></p>
+      <div class="portal-account-actions">
+        <a href="{% url 'password_reset' %}">Set or reset your password</a>
+        <a href="{% url 'admin-signup' %}">Create admin account</a>
+      </div>
+    {% else %}
+      <p class="portal-help"><a href="{% url 'password_reset' %}">Set or reset your password</a></p>
     {% endif %}
   </section>
 </div>
