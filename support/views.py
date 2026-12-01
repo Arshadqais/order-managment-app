@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, PasswordResetConfirmView, PasswordResetView
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import F, Q
@@ -14,7 +14,10 @@ from django.utils.crypto import salted_hmac
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
-from .forms import ComplaintForm, CompletionForm, HistoryFilter, ModeForm
+from .forms import (
+    ComplaintForm, CompletionForm, GmailLoginForm, HistoryFilter, ModeForm,
+    StaffPasswordResetForm,
+)
 from .models import ComplaintPhoto, RateBucket, Ticket
 
 
@@ -53,6 +56,7 @@ def complaint(request):
 
 class PortalLogin(LoginView):
     template_name = "login.html"
+    authentication_form = GmailLoginForm
     admin_portal = False
 
     def post(self, request, *args, **kwargs):
@@ -68,6 +72,28 @@ class PortalLogin(LoginView):
 
     def get_success_url(self):
         return reverse("queue")
+
+
+class StaffPasswordReset(PasswordResetView):
+    form_class = StaffPasswordResetForm
+    template_name = "staff_password/password_reset_form.html"
+    email_template_name = "staff_password/password_reset_email.html"
+    subject_template_name = "staff_password/password_reset_subject.txt"
+
+    def post(self, request, *args, **kwargs):
+        if rate_limited(request, "password-reset", 5, 10):
+            return HttpResponse("Too many requests. Please try again later.", status=429)
+        return super().post(request, *args, **kwargs)
+
+
+class StaffPasswordResetConfirm(PasswordResetConfirmView):
+    template_name = "staff_password/password_reset_confirm.html"
+
+    def get_user(self, uidb64):
+        user = super().get_user(uidb64)
+        if user and user.is_active and user.username == user.email:
+            return user
+        return None
 
 
 @never_cache

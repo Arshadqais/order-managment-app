@@ -2,9 +2,40 @@ import re
 from io import BytesIO
 
 from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .models import Ticket
+
+
+class GmailField(forms.EmailField):
+    def __init__(self, **kwargs):
+        super().__init__(
+            label="Gmail address",
+            max_length=150,
+            widget=forms.EmailInput(attrs={"autocomplete": "username"}),
+            **kwargs,
+        )
+
+    def clean(self, value):
+        address = super().clean(value).lower()
+        if not re.fullmatch(r"[a-z0-9.]+@gmail\.com", address):
+            raise forms.ValidationError("Enter your Gmail address ending in @gmail.com.")
+        return address
+
+
+class GmailLoginForm(AuthenticationForm):
+    username = GmailField()
+
+
+class StaffPasswordResetForm(PasswordResetForm):
+    email = GmailField()
+
+    def get_users(self, email):
+        # Only preapproved accounts can claim a password, including accounts
+        # created with no password yet.
+        return get_user_model().objects.filter(username=email, email=email, is_active=True)
 
 
 class ComplaintForm(forms.ModelForm):

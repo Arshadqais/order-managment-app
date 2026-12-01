@@ -1,7 +1,7 @@
 import os
 from io import BytesIO, StringIO
 from unittest.mock import patch
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlsplit
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -20,8 +20,12 @@ class SupportWorkflowTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         users = get_user_model().objects
-        cls.admin = users.create_superuser("boss", password="admin-test-pass-728")
-        cls.employee = users.create_user("technician", password="employee-test-pass-728")
+        cls.admin = users.create_superuser(
+            "boss@gmail.com", email="boss@gmail.com", password="admin-test-pass-728"
+        )
+        cls.employee = users.create_user(
+            "technician@gmail.com", email="technician@gmail.com", password="employee-test-pass-728"
+        )
         cls.other = users.create_user("other")
 
     def sign_in(self, portal, user, password):
@@ -98,6 +102,61 @@ class SupportWorkflowTests(TestCase):
         response = self.sign_in("employee-login", self.admin, "admin-test-pass-728")
         self.assertContains(response, "invalid for this portal")
         self.assertEqual(Client(enforce_csrf_checks=True).post(reverse("complaint")).status_code, 403)
+
+    def test_approved_employee_sets_password_from_gmail_link(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("admin:auth_user_add"), {"username": "New.Tech@Gmail.com"})
+        self.assertEqual(response.status_code, 302)
+        employee = get_user_model().objects.get(username="new.tech@gmail.com")
+        self.assertEqual(employee.email, employee.username)
+        self.assertFalse(employee.has_usable_password())
+        self.assertFalse(employee.is_staff)
+        self.client.logout()
+
+        reset = reverse("password_reset")
+        response = self.client.post(reset, {"email": "unknown@gmail.com"}, follow=True)
+        self.assertContains(response, "Check your Gmail")
+        self.assertEqual(len(mail.outbox), 0)
+        response = self.client.post(reset, {"email": "NEW.TECH@gmail.com"}, follow=True, secure=True)
+        self.assertContains(response, "Check your Gmail")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [employee.email])
+        link = next(line for line in mail.outbox[0].body.splitlines() if line.startswith("https://"))
+        path = urlsplit(link).path
+        response = self.client.get(path, follow=True)
+        self.assertContains(response, "Choose your password")
+        password = "new-support-desk-password-728"
+        response = self.client.post(response.request["PATH_INFO"], {
+            "new_password1": password,
+            "new_password2": password,
+        }, follow=True)
+        self.assertContains(response, "Password saved")
+        self.assertContains(self.client.get(path, follow=True), "This link is invalid or expired")
+        response = self.client.post(reverse("employee-login"), {
+            "username": employee.email.upper(),
+            "password": password,
+        })
+        self.assertRedirects(response, reverse("queue"))
+
+    def test_admin_can_choose_password_through_the_same_flow(self):
+        with patch.dict(os.environ):
+            os.environ.pop("DJANGO_SUPERUSER_PASSWORD", None)
+            call_command(
+                "createsuperuser", interactive=False, username="owner@gmail.com",
+                email="owner@gmail.com", stdout=StringIO(),
+            )
+        owner = get_user_model().objects.get(username="owner@gmail.com")
+        self.assertTrue(owner.is_superuser)
+        self.assertFalse(owner.has_usable_password())
+        self.client.post(reverse("password_reset"), {"email": owner.email})
+        link = next(line for line in mail.outbox[0].body.splitlines() if line.startswith("http://"))
+        response = self.client.get(urlsplit(link).path)
+        password = "owner-support-desk-password-728"
+        self.assertRedirects(self.client.post(response.url, {
+            "new_password1": password,
+            "new_password2": password,
+        }), reverse("password_reset_complete"))
+        self.assertRedirects(self.sign_in("admin-login", owner, password), reverse("queue"))
 
     def test_public_submission_rate_limit(self):
         for _ in range(20):

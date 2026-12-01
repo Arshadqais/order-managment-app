@@ -7,7 +7,7 @@
   <title>{% block title %}Support Desk{% endblock %} | Future Advanced Technologies</title>
   <link rel="stylesheet" href="{% static 'support/app.css' %}">
 </head>
-<body>
+<body class="{% block page_class %}{% endblock %}">
 <header class="top">
   <div class="wrap bar">
     <a href="{% url 'complaint' %}" aria-label="Future Advanced Technologies home">
@@ -18,8 +18,8 @@
         <a href="{% url 'queue' %}">Support desk</a>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet">Sign out</button></form>
       {% else %}
-        <a href="{% url 'employee-login' %}">Employee</a>
-        <a href="{% url 'admin-login' %}">Admin</a>
+        <a href="{% url 'employee-login' %}"{% if request.resolver_match.url_name == "employee-login" %} aria-current="page"{% endif %}>Employee</a>
+        <a href="{% url 'admin-login' %}"{% if request.resolver_match.url_name == "admin-login" %} aria-current="page"{% endif %}>Admin</a>
       {% endif %}
     </nav>
   </div>

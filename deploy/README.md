@@ -10,7 +10,7 @@ This setup runs the Support Desk on the admin's computer. Docker stores the SQLi
 
 ## 2. Start the app
 
-Open PowerShell or a terminal in the downloaded repository. Copy `.env.example` to `.env` and set `SUPPORT_HOST` to your actual DNS name. Generate a secret with Docker and put the output in `.env` as `DJANGO_SECRET_KEY`. Keep this value private and stable across updates.
+Open PowerShell or a terminal in the downloaded repository. Copy `.env.example` to `.env` and set `SUPPORT_HOST` to your actual DNS name. Generate a secret with Docker and put the output in `.env` as `DJANGO_SECRET_KEY`. Keep this value private and stable across updates. Set the SMTP and sender fields in `.env` so the app can deliver password setup links.
 
 ```sh
 docker run --rm python:3.12-slim python -c "import secrets; print(secrets.token_urlsafe(48))"
@@ -21,10 +21,10 @@ docker compose logs -f web proxy
 Once the web logs show Waitress serving, press Ctrl+C to exit the log view, then create the admin login:
 
 ```sh
-docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py createsuperuser --noinput --username yourname@gmail.com --email yourname@gmail.com
 ```
 
-Open the HTTPS link from a phone on mobile data to confirm public access. Submit a test complaint and verify that it appears in the admin queue. An admin can create employee accounts through **Manage accounts**.
+Open the HTTPS link from a phone on mobile data to confirm public access. Request a password link from the admin login, choose your app password, and sign in. Submit a test complaint and verify that it appears in the admin queue. Add approved employee Gmail addresses through **Manage accounts**. Employees request their own password setup links from the employee login.
 
 | User | Path on your HTTPS hostname |
 | --- | --- |

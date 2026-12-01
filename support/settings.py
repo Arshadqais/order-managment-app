@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
@@ -38,6 +41,13 @@ DATABASES = {"default": {
     "NAME": os.environ.get("DJANGO_DB_PATH", BASE_DIR / "support.sqlite3"),
     "OPTIONS": {"timeout": 20},
 }}
+if database_url := os.environ.get("DATABASE_URL"):
+    database = dj_database_url.parse(database_url)
+    if database["ENGINE"] != "django.db.backends.postgresql":
+        raise ImproperlyConfigured("DATABASE_URL must use PostgreSQL.")
+    if not DEBUG and database["OPTIONS"].get("sslmode") != "verify-full":
+        raise ImproperlyConfigured("Production PostgreSQL requires sslmode=verify-full.")
+    DATABASES["default"] = database
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": f"django.contrib.auth.password_validation.{validator}"}
     for validator in (
@@ -60,6 +70,8 @@ if os.environ.get("DJANGO_TRUST_HTTPS_PROXY") == "1":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+if DEBUG and not EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")

@@ -1,13 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Sign in{% endblock %}
+{% block title %}{% if view.admin_portal %}Admin{% else %}Employee{% endif %} sign in{% endblock %}
+{% block page_class %}public-page{% endblock %}
 {% block content %}
-<section class="panel narrow">
-  <p class="eyebrow">SUPPORT DESK</p>
-  <h1>{% if view.admin_portal %}Admin{% else %}Employee{% endif %} sign in</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Sign in</button>
-  </form>
-</section>
+<div class="portal{% if view.admin_portal %} portal-admin{% endif %}">
+  <aside class="intro portal-intro">
+    <div class="intro-copy">
+      <p class="eyebrow">Support desk</p>
+      {% if view.admin_portal %}
+        <h2>Manage your <em>support desk.</em></h2>
+        <p>Review customer complaints, assign service types and manage staff accounts.</p>
+      {% else %}
+        <h2>Get back to <em>your work.</em></h2>
+        <p>Find open complaints and record the work you complete.</p>
+      {% endif %}
+    </div>
+    <a class="portal-back" href="{% url 'complaint' %}"><span aria-hidden="true">←</span> Customer complaint form</a>
+  </aside>
+  <section class="panel portal-panel" aria-labelledby="login-title">
+    <h1 id="login-title">{% if view.admin_portal %}Admin{% else %}Employee{% endif %} sign in</h1>
+    <p class="form-intro">Use your Gmail address and Support Desk password.</p>
+    <form method="post" class="portal-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="field">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="portal-help"><a href="{% url 'password_reset' %}">Set or reset your password</a></p>
+  </section>
+</div>
 {% endblock %}

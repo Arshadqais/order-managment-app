@@ -124,3 +124,132 @@ dd { margin: 0 0 .8rem; }
   .bar nav a, .quiet { padding-inline: .45rem; }
   .intro, .complaint-panel { border-radius: 16px; }
 }
+
+.public-page {
+  --ink: #17283f;
+  --muted: #52647b;
+  --brand: #86394a;
+  --edge: #dce4ee;
+  --tint: #faedf0;
+  --shadow: 0 24px 48px -30px #182c5860;
+  background: radial-gradient(ellipse at 85% 0, #e2eafb, transparent 52%), #f4f7fb;
+}
+.public-page .logo:hover { opacity: .82; }
+.public-page .bar nav a[aria-current="page"] { background: var(--tint); }
+.public-page .intro {
+  --hero-top: #21476d;
+  --hero-base: #101f37;
+  --hero-accent: #ffd1c8;
+  min-height: 100%;
+  border-color: transparent;
+  color: white;
+  background:
+    radial-gradient(ellipse at 85% 0, #ffffff20, transparent 58%),
+    linear-gradient(145deg, var(--hero-top), var(--hero-base) 76%);
+}
+.public-page .intro::before {
+  inset: auto -6rem -8rem auto;
+  width: 27rem;
+  background: repeating-radial-gradient(circle, transparent 0 19px, #ffffff23 20px 21px);
+}
+.public-page .intro .eyebrow, .public-page .intro em { color: var(--hero-accent); }
+.public-page .intro-copy > p:last-child { color: #e1e9f6; }
+.public-page .support-note {
+  background: #152c49;
+  border-color: #ffffff29;
+}
+.public-page .support-note p { color: #d1dfef; }
+.public-page .note-symbol { background: #f5c3bb; color: #51232e; }
+.public-page .form-intro { font-size: .94rem; }
+.public-page :is(input:not([type=hidden]), textarea) {
+  border-color: #cbd6e4;
+  background: #f8faff;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.public-page :is(input:not([type=hidden]), textarea):hover { border-color: #879ab1; }
+.public-page :is(input, textarea):focus-visible {
+  background: white;
+  border-color: #405e95;
+  outline: 2px solid #405e95;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #e3ecfb;
+}
+.public-page input::file-selector-button {
+  margin-right: .75rem;
+  border: 0;
+  border-radius: 6px;
+  padding: .45rem .65rem;
+  background: #e7edf8;
+  color: #24395a;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.public-page input::file-selector-button:hover { background: #d4e0f3; }
+.public-page :is(.complaint-form, .portal-form) button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .65rem;
+  min-height: 48px;
+  background: #203b62;
+  box-shadow: 0 7px 14px -8px #172f5a;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.public-page :is(.complaint-form, .portal-form) button:hover {
+  background: #142849;
+  box-shadow: 0 9px 18px -8px #172f5a;
+  transform: translateY(-2px);
+}
+.public-page :is(.complaint-form, .portal-form) button:active { transform: translateY(0); }
+.public-page button span { transition: transform 160ms ease; }
+.public-page button:hover span { transform: translateX(4px); }
+
+.portal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.7vw, 2rem);
+  max-width: 930px;
+  margin-inline: auto;
+}
+.public-page .portal-admin .intro {
+  --hero-top: #524068;
+  --hero-base: #231d37;
+}
+.portal-intro h2 {
+  font-size: clamp(2.2rem, 4.15vw, 3.8rem);
+  line-height: 1.04;
+}
+.portal-intro em { font-style: normal; }
+.portal-back {
+  align-self: flex-start;
+  border: 1px solid #ffffff40;
+  border-radius: 10px;
+  padding: .55rem .85rem;
+  color: white;
+  font-size: .87rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.portal-back:hover { background: #ffffff23; }
+.portal-back:focus-visible { outline-color: white; }
+.portal-panel { padding: clamp(1.25rem, 4vw, 2.6rem); border-radius: 24px; }
+.portal-panel h1 { font-size: clamp(1.65rem, 3.5vw, 2.6rem); }
+.portal-form { display: grid; gap: 1rem; }
+.portal-help { margin: 1rem 0 0; font-size: .88rem; text-align: center; }
+
+@media (max-width: 740px) {
+  .portal { grid-template-columns: minmax(0, 1fr); }
+  .portal-intro h2 { font-size: clamp(1.75rem, 6vw, 2.5rem); }
+}
+@media (max-width: 440px) {
+  .portal-panel, .public-page .intro { border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-page *, .public-page *::before, .public-page *::after {
+    transition: none !important;
+    transform: none !important;
+  }
+}

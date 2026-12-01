@@ -4,6 +4,12 @@ x-django-env: &django-env
   DJANGO_ALLOWED_HOSTS: ${SUPPORT_HOST:?Set SUPPORT_HOST in .env}
   DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
   DJANGO_DB_PATH: /data/support.sqlite3
+  DATABASE_URL: ${DATABASE_URL:-}
+  EMAIL_HOST: ${EMAIL_HOST:-}
+  EMAIL_PORT: ${EMAIL_PORT:-587}
+  EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+  EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
 
 services:
   web:
@@ -23,6 +29,7 @@ services:
       - static:/app/staticfiles
     networks:
       - backend
+      - default
 
   proxy:
     image: caddy:2-alpine
@@ -70,13 +77,7 @@ services:
     image: fat-support:local
     restart: unless-stopped
     profiles: [email]
-    environment:
-      <<: *django-env
-      EMAIL_HOST: ${EMAIL_HOST:-}
-      EMAIL_PORT: ${EMAIL_PORT:-587}
-      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
-      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
-      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
+    environment: *django-env
     depends_on:
       - web
     command:

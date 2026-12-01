@@ -12,13 +12,13 @@ python -m venv .venv
 pip install -r requirements.txt
 export DJANGO_DEBUG=1
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py createsuperuser --noinput --username yourname@gmail.com --email yourname@gmail.com
 python manage.py runserver
 ```
 
 - `/` is the customer complaint form.
-- `/admin/login/` is the admin sign-in. Use **Manage accounts** to add staff accounts. For an employee, create an active user with **Staff status** and **Superuser status** both unchecked.
-- `/employee/login/` is the employee sign-in. Share each employee's credentials securely.
+- `/admin/login/` is the admin sign-in. Use **Set or reset your password** with the Gmail address used to create the admin account. In local debug mode without SMTP, open the link printed in the server terminal.
+- Use **Manage accounts** to add approved employee Gmail addresses. New accounts start as employees. Each employee opens `/employee/login/`, selects **Set or reset your password**, and follows the link in their inbox to choose a Support Desk password.
 - `/desk/` is the complaint queue. Select **Work history** from the admin portal to look up completed work.
 
 Run the automated workflow checks with `python manage.py test`.
