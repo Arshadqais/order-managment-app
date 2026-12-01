@@ -2,8 +2,10 @@ import re
 from io import BytesIO
 
 from django import forms
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
+from django.utils.crypto import constant_time_compare
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .models import Ticket
@@ -27,6 +29,30 @@ class GmailField(forms.EmailField):
 
 class GmailLoginForm(AuthenticationForm):
     username = GmailField()
+
+
+class AdminSignupForm(UserCreationForm):
+    username = GmailField()
+    setup_code = forms.CharField(max_length=256, strip=False, widget=forms.PasswordInput)
+    field_order = ("username", "setup_code", "password1", "password2")
+
+    def clean(self):
+        data = super().clean()
+        if (
+            data.get("username") != settings.ADMIN_SETUP_EMAIL
+            or not constant_time_compare(data.get("setup_code", ""), settings.ADMIN_SETUP_SECRET)
+        ):
+            raise forms.ValidationError("The Gmail address or setup code is incorrect.")
+        return data
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.email = user.username
+        user.is_staff = True
+        user.is_superuser = True
+        if commit:
+            user.save()
+        return user
 
 
 class StaffPasswordResetForm(PasswordResetForm):

@@ -1,10 +1,12 @@
 from datetime import timedelta
 
 from django.contrib import messages
+from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, PasswordResetConfirmView, PasswordResetView
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import F, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,9 +15,10 @@ from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
+from django.views.decorators.debug import sensitive_post_parameters
 
 from .forms import (
-    ComplaintForm, CompletionForm, GmailLoginForm, HistoryFilter, ModeForm,
+    AdminSignupForm, ComplaintForm, CompletionForm, GmailLoginForm, HistoryFilter, ModeForm,
     StaffPasswordResetForm,
 )
 from .models import ComplaintPhoto, RateBucket, Ticket
@@ -72,6 +75,30 @@ class PortalLogin(LoginView):
 
     def get_success_url(self):
         return reverse("queue")
+
+
+@sensitive_post_parameters("setup_code", "password1", "password2")
+@never_cache
+@require_http_methods(["GET", "POST"])
+def admin_signup(request):
+    setup_enabled = bool(settings.ADMIN_SETUP_EMAIL and settings.ADMIN_SETUP_SECRET)
+    form = AdminSignupForm() if setup_enabled else None
+    if setup_enabled and request.method == "POST":
+        if rate_limited(request, "admin-signup", 5, 10):
+            return HttpResponse("Too many setup attempts. Please try again later.", status=429)
+        form = AdminSignupForm(request.POST)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    form.save()
+            except IntegrityError:
+                if not get_user_model().objects.filter(username=form.cleaned_data["username"]).exists():
+                    raise
+                form.add_error("username", "An account already exists. Use the password reset link.")
+            else:
+                messages.success(request, "Admin account created. Sign in with your new password.")
+                return redirect("admin-login")
+    return render(request, "admin_signup.html", {"form": form})
 
 
 class StaffPasswordReset(PasswordResetView):

@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -156,6 +156,36 @@ class SupportWorkflowTests(TestCase):
             "new_password1": password,
             "new_password2": password,
         }), reverse("password_reset_complete"))
+        self.assertRedirects(self.sign_in("admin-login", owner, password), reverse("queue"))
+
+    @override_settings(ADMIN_SETUP_EMAIL="newowner@gmail.com", ADMIN_SETUP_SECRET="test-setup-code")
+    def test_admin_signup_requires_approved_gmail_and_setup_code(self):
+        signup = reverse("admin-signup")
+        self.assertContains(self.client.get(reverse("admin-login")), "Create admin account")
+        self.assertNotContains(self.client.get(reverse("employee-login")), "Create admin account")
+        password = "owner-chosen-desk-password-728"
+        data = {
+            "username": "NewOwner@gmail.com",
+            "setup_code": "incorrect",
+            "password1": password,
+            "password2": password,
+        }
+        self.assertContains(self.client.post(signup, data), "Gmail address or setup code is incorrect")
+        data["setup_code"] = "test-setup-code"
+        self.assertContains(
+            self.client.post(signup, {**data, "username": "otheraddr@gmail.com"}),
+            "Gmail address or setup code is incorrect",
+        )
+        users = get_user_model().objects
+        self.assertFalse(users.filter(username__in=["newowner@gmail.com", "otheraddr@gmail.com"]).exists())
+        with self.settings(ADMIN_SETUP_SECRET=""):
+            self.assertContains(self.client.post(signup, data), "Admin account setup is disabled")
+        self.assertRedirects(self.client.post(signup, data), reverse("admin-login"))
+        owner = users.get(username="newowner@gmail.com")
+        self.assertEqual(owner.email, owner.username)
+        self.assertTrue(owner.is_staff and owner.is_superuser)
+        self.assertEqual(self.client.post(signup, {**data, "password1": "changed-password-728",
+                                                "password2": "changed-password-728"}).status_code, 200)
         self.assertRedirects(self.sign_in("admin-login", owner, password), reverse("queue"))
 
     def test_public_submission_rate_limit(self):

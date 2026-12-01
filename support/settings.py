@@ -6,6 +6,8 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
+ADMIN_SETUP_EMAIL = os.environ.get("DJANGO_ADMIN_SETUP_EMAIL", "").strip().lower()
+ADMIN_SETUP_SECRET = os.environ.get("DJANGO_ADMIN_SETUP_SECRET", "")
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
     "local-development-only" if DEBUG else ""
 )

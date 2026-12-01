@@ -19,6 +19,8 @@ python manage.py runserver
 - `/` is the customer complaint form.
 - `/admin/login/` is the admin sign-in. Use **Set or reset your password** with the Gmail address used to create the admin account. In local debug mode without SMTP, open the link printed in the server terminal.
 - Use **Manage accounts** to add approved employee Gmail addresses. New accounts start as employees. Each employee opens `/employee/login/`, selects **Set or reset your password**, and follows the link in their inbox to choose a Support Desk password.
+
+To create an admin directly in the browser, set `DJANGO_ADMIN_SETUP_EMAIL` to the approved Gmail address and `DJANGO_ADMIN_SETUP_SECRET` to a randomly generated setup code. Start or restart the server with those variables, then use **Create admin account** on `/admin/login/`. After the account is created, remove the setup variables and restart the server to disable signup. If the Gmail address already has an account, use **Set or reset your password** or run `python manage.py changepassword yourname@gmail.com` from the app environment.
 - `/desk/` is the complaint queue. Select **Work history** from the admin portal to look up completed work.
 
 Run the automated workflow checks with `python manage.py test`.

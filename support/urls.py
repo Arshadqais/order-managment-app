@@ -9,6 +9,7 @@ urlpatterns = [
     path("", views.complaint, name="complaint"),
     path("employee/login/", views.PortalLogin.as_view(), name="employee-login"),
     path("admin/login/", views.PortalLogin.as_view(admin_portal=True), name="admin-login"),
+    path("admin/signup/", views.admin_signup, name="admin-signup"),
     path("password/", views.StaffPasswordReset.as_view(), name="password_reset"),
     path(
         "password/sent/",

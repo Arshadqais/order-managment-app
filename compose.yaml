@@ -16,7 +16,10 @@ services:
     build: .
     image: fat-support:local
     restart: unless-stopped
-    environment: *django-env
+    environment:
+      <<: *django-env
+      DJANGO_ADMIN_SETUP_EMAIL: ${DJANGO_ADMIN_SETUP_EMAIL:-}
+      DJANGO_ADMIN_SETUP_SECRET: ${DJANGO_ADMIN_SETUP_SECRET:-}
     command:
       - sh
       - -ec

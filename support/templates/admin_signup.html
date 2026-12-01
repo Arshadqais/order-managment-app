@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Create admin account{% endblock %}
+{% block page_class %}public-page{% endblock %}
+{% block content %}
+<section class="panel narrow portal-panel">
+  <h1>Create admin account</h1>
+  {% if form %}
+    <p class="form-intro">Enter your approved Gmail address and setup code, then choose a Support Desk password.</p>
+    <form method="post" class="portal-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="field">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+          {% if field.help_text %}<div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit">Create account</button>
+    </form>
+  {% else %}
+    <p>Admin account setup is disabled. The app owner can enable it with an approved Gmail address and setup code.</p>
+  {% endif %}
+  <p class="portal-help"><a href="{% url 'password_reset' %}">Already have an account? Reset your password</a></p>
+  <p class="portal-help"><a href="{% url 'admin-login' %}">Back to admin sign in</a></p>
+</section>
+{% endblock %}
