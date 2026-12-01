@@ -20,6 +20,33 @@ html[data-theme="light"] {
 }
 .object-tools a:link, .object-tools a:visited { background-color: #264775; }
 .object-tools a:focus, .object-tools a:hover { background-color: #172f52; }
+#content-main .app-auth :is(th, td) {
+  padding-block: .65rem;
+  vertical-align: middle;
+}
+#content-main .app-auth :is(th[scope="row"] a, .addlink, .changelink, .viewlink) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 38px;
+  padding: .2rem .8rem;
+  border-radius: 9px;
+  background: #e7effb;
+  color: #203b62;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+#content-main .app-auth th[scope="row"] a { background: #302443; color: white; }
+#content-main .app-auth .addlink { background: #12604f; color: white; }
+#content-main .app-auth .addlink::before { content: "+" / ""; }
+#content-main .app-auth :is(.changelink, .viewlink):hover { background: #cdddf5; }
+#content-main .app-auth th[scope="row"] a:hover { background: #49365f; }
+#content-main .app-auth .addlink:hover { background: #0b4236; }
+#content-main .app-auth :is(th[scope="row"] a, .addlink, .changelink, .viewlink):focus-visible {
+  outline-color: #718bc4;
+}
 .submit-row input, .submit-row a.deletelink, .object-tools a { transition: background-color 160ms ease; }
 #container :focus-visible {
   outline: 2px solid currentColor;
@@ -27,4 +54,5 @@ html[data-theme="light"] {
 }
 @media (prefers-reduced-motion: reduce) {
   .submit-row input, .submit-row a.deletelink, .object-tools a { transition: none; }
+  #content-main .app-auth :is(th[scope="row"] a, .addlink, .changelink, .viewlink) { transition: none; }
 }
