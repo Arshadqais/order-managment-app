@@ -31,7 +31,10 @@
     {% else %}
       <p>Admin account setup is disabled. The app owner can enable it with an approved Gmail address and setup code.</p>
     {% endif %}
-    <p class="portal-help"><a href="{% url 'password_reset' %}">Already have an account? Reset your password</a></p>
+    <div class="portal-account-actions">
+      <a href="{% url 'admin-login' %}">Already have an account?</a>
+      <a href="{% url 'password_reset' %}">Reset password</a>
+    </div>
   </section>
 </div>
 {% endblock %}

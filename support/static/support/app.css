@@ -210,6 +210,29 @@ dd { margin: 0 0 .8rem; }
 .portal-panel h1 { font-size: clamp(1.65rem, 3.5vw, 2.6rem); }
 .portal-form { display: grid; gap: 1rem; }
 .portal-help { margin: 1rem 0 0; font-size: .88rem; text-align: center; }
+.portal-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: 1rem;
+}
+.portal-account-actions a {
+  display: grid;
+  flex: 1 1 9rem;
+  place-items: center;
+  min-height: 44px;
+  padding: .55rem .75rem;
+  border: 1px solid #aebdd2;
+  border-radius: 10px;
+  background: #f8faff;
+  color: #203b62;
+  font-size: .88rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.portal-account-actions a:hover { border-color: #607a9c; background: #e7edf8; }
 
 @media (max-width: 740px) {
   .portal { grid-template-columns: minmax(0, 1fr); }
