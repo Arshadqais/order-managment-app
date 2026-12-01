@@ -1,35 +1,42 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Submit a complaint{% endblock %}
-{% block page_class %}public-page{% endblock %}
+{% block page_class %}complaint-page{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'support/complaint.css' %}">{% endblock %}
 {% block content %}
-<div class="intake">
-  <section class="intro">
-    <div class="intro-copy">
-      <p class="eyebrow">Customer support</p>
-      <h1>How can<br class="desktop-break"> we <em>help?</em></h1>
-      <p>Tell us what’s happening with your Wi-Fi, network, or other IT equipment so we can get you back up and running.</p>
-    </div>
-    <div class="support-note">
-      <span class="note-symbol" aria-hidden="true">↗</span>
-      <div><strong>Remote help or an on-site visit</strong><p>Our team will review your request and choose the right service for your issue.</p></div>
-    </div>
-  </section>
-  <section class="panel complaint-panel" aria-labelledby="complaint-title">
-    <h2 id="complaint-title">Submit a complaint</h2>
-    <p class="form-intro">Share your contact details and describe the issue.</p>
-    <form method="post" enctype="multipart/form-data" class="complaint-form">
-      {% csrf_token %}
-      {{ form.non_field_errors }}
-      {% for field in form %}
-        <div class="field field-{{ field.name }}">
-          {{ field.label_tag }}
-          {{ field }}
-          {% if field.help_text %}<small class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
-          {{ field.errors }}
-        </div>
-      {% endfor %}
-      <button type="submit">Submit complaint <span aria-hidden="true">→</span></button>
-    </form>
-  </section>
+<header class="complaint-hero">
+  <p class="eyebrow">IT Support Desk</p>
+  <h1>Submit a complaint</h1>
+  <p>Tell us what’s wrong with your Wi-Fi, network or other IT equipment.</p>
+</header>
+
+<div class="complaint-layout">
+  <form method="post" enctype="multipart/form-data" class="panel complaint-form" id="complaint-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <fieldset>
+      <legend>Contact details</legend>
+      <div class="complaint-fields">
+        {% include "complaint_field.html" with field=form.customer only %}
+        {% include "complaint_field.html" with field=form.phone only %}
+        {% include "complaint_field.html" with field=form.email only %}
+        {% include "complaint_field.html" with field=form.address only %}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Issue details</legend>
+      {% include "complaint_field.html" with field=form.description only %}
+      {% include "complaint_field.html" with field=form.photo only %}
+    </fieldset>
+    <button type="submit">Submit complaint <span aria-hidden="true">→</span></button>
+  </form>
+
+  <aside class="complaint-guide" aria-labelledby="complaint-guide-title">
+    <h2 id="complaint-guide-title">What happens next?</h2>
+    <ol>
+      <li><strong>Save your reference</strong><p>You’ll see a reference number once the form is submitted.</p></li>
+      <li><strong>We review your request</strong><p>Our team will decide whether to help remotely or arrange an on-site visit.</p></li>
+    </ol>
+  </aside>
 </div>
 {% endblock %}
